@@ -1,5 +1,4 @@
 export default async function handler(req, res) {
-  // 1. Full CORS Headers (Kisi bhi frontend par CORS issue nahi aayega)
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -8,7 +7,6 @@ export default async function handler(req, res) {
     'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
   );
 
-  // Preflight request handle karne ke liye
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
@@ -17,23 +15,18 @@ export default async function handler(req, res) {
   const protocol = req.headers['x-forwarded-proto'] || 'https';
   const host = req.headers.host;
 
-  // Number mein se '+' ya spaces waghera clean karne ke liye (sirf digits rahenge)
   const cleanNumber = typeof number === 'string' ? number.replace(/[^0-9]/g, '') : '';
 
-  // Agar number missing ya invalid ho toh guide aur credits dikhaye
   if (!cleanNumber) {
     return res.status(400).json({
       status: false,
       message: 'Please provide a WhatsApp number with country code (without +)',
-      example: `${protocol}://${host}/api?number=923071234567`,
+      example: `${protocol}://${host}/api?number=923071234556`,
       developed_by: 'Steve Austin',
-      join_group: 'https://t.me/+lhI8wm_iqhhmMDNk'
+      join_channel: 'https://t.me/+lhI8wm_iqhhmMDNk'
     });
   }
 
-  // ==========================================================
-  // MODE 1: Agar URL mein &type=image hai toh Direct Image show kare
-  // ==========================================================
   if (type === 'image') {
     try {
       const targetUrl = `https://unavatar.io/whatsapp/${cleanNumber}`;
@@ -49,11 +42,10 @@ export default async function handler(req, res) {
           status: false,
           message: 'Failed to fetch WhatsApp DP',
           developed_by: 'Steve Austin',
-          join_group: 'https://t.me/+lhI8wm_iqhhmMDNk'
+          join_channel: 'https://t.me/+lhI8wm_iqhhmMDNk'
         });
       }
 
-      // Image ka content type aur buffer le kar direct stream karein
       const contentType = response.headers.get('content-type') || 'image/jpeg';
       const arrayBuffer = await response.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
@@ -67,14 +59,11 @@ export default async function handler(req, res) {
         message: 'Error fetching image from upstream server',
         error: error.message,
         developed_by: 'Steve Austin',
-        join_group: 'https://t.me/+lhI8wm_iqhhmMDNk'
+        join_channel: 'https://t.me/+lhI8wm_iqhhmMDNk'
       });
     }
   }
 
-  // ==========================================================
-  // MODE 2: Default JSON Response (Jismein aapki API ka Image URL hoga)
-  // ==========================================================
   const myCustomImageUrl = `${protocol}://${host}/api?number=${cleanNumber}&type=image`;
 
   return res.status(200).json({
@@ -82,6 +71,6 @@ export default async function handler(req, res) {
     number: cleanNumber,
     image_url: myCustomImageUrl,
     developed_by: 'Steve Austin',
-    join_group: 'https://t.me/+lhI8wm_iqhhmMDNk'
+    join_channel: 'https://t.me/+lhI8wm_iqhhmMDNk'
   });
 }
